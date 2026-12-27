@@ -12,6 +12,18 @@ const OPENINGS = core.openings;
 const MIDDLES = core.middles;
 const ENDINGS = core.endings;
 
+test('remix visits every combination once then returns to the original', () => {
+  for (const seed of [0, 17, 624, 0xffffffff]) {
+    const poems = new Set();
+    for (let index = 0; index < core.VARIATIONS; index++) {
+      poems.add(core.linesFor(seed, index).join('\n'));
+    }
+    assert.equal(poems.size, OPENINGS.length * MIDDLES.length * ENDINGS.length);
+    assert.deepEqual(core.linesFor(seed, core.VARIATIONS), core.linesFor(seed));
+    assert.deepEqual(core.linesFor(seed, -1), core.linesFor(seed, core.VARIATIONS - 1));
+  }
+});
+
 test('hash matches hand-computed vectors', () => {
   // value starts at 17; each code point adds value * 31 + charCode
   assert.equal(core.hash(''), 17);

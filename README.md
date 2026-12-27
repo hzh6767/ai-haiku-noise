@@ -10,11 +10,12 @@ Open `index.html` in any modern browser. No build step, network request, or API 
 
 - Type or paste up to 240 characters. The counter warns you (via a screen-reader announcement) when 20 or fewer characters remain.
 - Select a sample prompt or press **Generate noise**.
+- Press **Remix** to explore all 216 variations of the displayed poem. **Generate noise** starts over with the current input.
 - Use **Copy haiku** to place the three generated lines on the clipboard.
 
 ## How the output is derived
 
-Every input string is mapped to an unsigned 32-bit hash, and that hash selects one line from each of three fixed word lists and sets the absurdity score. The stamp above the haiku shows the full hash, so two people who type the same sentence see the identical stamp, and anyone can confirm at a glance that they ran the same input.
+The trimmed input determines an unsigned 32-bit seed, the starting lines and the absurdity score. Each remix advances through the three lists in a fixed order. The stamp shows the seed and variation number. Two people can reproduce a poem by entering the same sentence and choosing the same variation.
 
 To reproduce someone else's haiku, type the same sentence. The hash is not a seed you can enter on its own, and the words come from fixed lists, so the output is a lookup rather than generated text.
 

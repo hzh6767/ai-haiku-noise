@@ -8,6 +8,7 @@ const endings = ['Tuesday forgets your name', 'the moon requests a receipt', 'no
 
 const FALLBACK_TEXT = 'A thought with no luggage';
 const MAX_CHARS = 240;
+const VARIATIONS = openings.length * middles.length * endings.length;
 
 function hash(text) {
   if (text == null || typeof text !== 'string') {
@@ -20,13 +21,18 @@ function hash(text) {
   return value;
 }
 
-function linesFor(seed) {
+function linesFor(seed, variation = 0) {
   if (typeof seed !== 'number' || !Number.isFinite(seed)) {
     seed = 0;
   }
   seed = Math.floor(seed);
+  // The original three offsets still select variation zero. Read successive
+  // digits in bases given by the list sizes. A stride of 43 is coprime with
+  // 216, so nearby remixes change multiple lines without skipping any poem.
+  let cursor = Number.isSafeInteger(variation) ? (variation % VARIATIONS) * 43 : 0;
   const pick = (items, offset) => {
-    let index = (seed + offset) % items.length;
+    let index = (seed + offset + cursor) % items.length;
+    cursor = Math.floor(cursor / items.length);
     if (index < 0) index += items.length;
     return items[index];
   };
@@ -41,7 +47,7 @@ function absurdityFor(seed) {
   return 61 + ((seed % 39 + 39) % 39);
 }
 
-const HaikuCore = Object.freeze({ hash, linesFor, absurdityFor, openings, middles, endings, FALLBACK_TEXT, MAX_CHARS });
+const HaikuCore = Object.freeze({ hash, linesFor, absurdityFor, openings, middles, endings, FALLBACK_TEXT, MAX_CHARS, VARIATIONS });
 
 if (typeof module === 'object' && module.exports) module.exports = HaikuCore;
 else globalThis.HaikuCore = HaikuCore;

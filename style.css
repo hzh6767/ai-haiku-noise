@@ -44,5 +44,13 @@ button { font: inherit; cursor: pointer; }
 .haiku p:nth-child(3) { color: var(--violet); padding-left: 23%; }
 .ghost-button { border: 1px solid var(--line); padding: 8px 11px; background: transparent; color: var(--ink); font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; }
 .ghost-button:hover { border-color: var(--acid); color: var(--acid); }
+.output-top, .output-bottom { flex-wrap: wrap; }
+.poem-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.poem-actions button { min-height: 42px; }
+#remix { color: var(--acid); border-color: currentColor; }
+@media (prefers-reduced-motion: reduce) {
+  .primary-button { transition: none; }
+  .primary-button:hover { transform: none; }
+}
 footer { margin-top: 42px; color: var(--muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .09em; }
 @media (max-width: 760px) { .shell { width: min(100% - 28px, 620px); padding-top: 38px; } .workspace { grid-template-columns: 1fr; margin-top: 38px; } .output-panel { min-height: 310px; } .haiku { padding-inline: 2%; } .haiku p:nth-child(2) { padding-left: 6%; } .haiku p:nth-child(3) { padding-left: 12%; } footer { align-items: flex-start; flex-direction: column; margin-top: 26px; } }

@@ -10,7 +10,7 @@
 <body>
   <main class="shell">
     <header class="masthead">
-      <div class="eyebrow"><span class="status-dot" aria-hidden="true"></span> local imagination engine / v0.7</div>
+      <div class="eyebrow"><span class="status-dot" aria-hidden="true"></span> local imagination engine</div>
       <h1>AI Haiku <em>Noise</em></h1>
       <p class="lede">Feed the tiny oracle a thought. It will return three lines of beautifully unhelpful weather.</p>
     </header>
@@ -34,11 +34,14 @@
       </div>
 
       <div class="output-panel">
-        <div class="output-top"><span class="label">generated artifact</span><span id="stamp">ready when you are</span></div>
+        <div class="output-top"><span class="label">Haiku</span><span id="stamp">ready when you are</span></div>
         <div class="haiku" id="haiku-output" aria-live="polite" aria-atomic="true"></div>
         <div class="output-bottom">
           <span id="meter" aria-live="polite"></span>
-          <button class="ghost-button" id="copy" type="button">Copy haiku</button>
+          <div class="poem-actions">
+            <button class="ghost-button" id="remix" type="button">Remix</button>
+            <button class="ghost-button" id="copy" type="button">Copy haiku</button>
+          </div>
           <span class="visually-hidden" id="copy-status" role="status"></span>
         </div>
       </div>

@@ -12,11 +12,14 @@ function init() {
   const copyStatus = document.querySelector('#copy-status');
   const limitStatus = document.querySelector('#limit-status');
   const generateButton = document.querySelector('#generate');
+  const remixButton = document.querySelector('#remix');
 
   if (!core || !prompt || !count || !output || !meter || !stamp || !copyButton || !copyStatus || !limitStatus || !generateButton) return;
 
   let copyRequest = 0;
   let copyFeedbackTimer;
+  let seed;
+  let variation;
 
   function clearCopyFeedback() {
     clearTimeout(copyFeedbackTimer);
@@ -25,15 +28,18 @@ function init() {
   }
 
   function generate() {
+    seed = core.hash(prompt.value.trim() || core.FALLBACK_TEXT);
+    variation = 0;
+    renderPoem();
+  }
+
+  function renderPoem() {
     copyRequest += 1;
     clearCopyFeedback();
-    const text = prompt.value.trim() || core.FALLBACK_TEXT;
-    const seed = core.hash(text);
-    const lines = core.linesFor(seed);
+    const lines = core.linesFor(seed, variation);
     output.replaceChildren(...lines.map((line) => { const p = document.createElement('p'); p.textContent = line; return p; }));
     meter.textContent = `absurdity: ${core.absurdityFor(seed)}%`;
-    stamp.textContent = `seed ${seed} / just now`;
-    limitStatus.textContent = '';
+    stamp.textContent = `seed ${seed} · ${variation + 1}/${core.VARIATIONS}`;
   }
 
   function updateCount() {
@@ -92,6 +98,10 @@ function init() {
 
   prompt.addEventListener('input', updateCount);
   generateButton.addEventListener('click', generate);
+  remixButton.addEventListener('click', () => {
+    variation = (variation + 1) % core.VARIATIONS;
+    renderPoem();
+  });
   document.querySelectorAll('[data-sample]').forEach((button) => button.addEventListener('click', () => {
     prompt.value = button.dataset.sample;
     updateCount();

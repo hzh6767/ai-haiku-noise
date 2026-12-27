@@ -28,6 +28,21 @@ function loadPage(writeText) {
   return element;
 }
 
+test('remix copies the displayed poem and generating again restores the original', async () => {
+  let clipboard;
+  const element = loadPage(text => { clipboard = text; });
+  const poem = () => element('#haiku-output').children.map(p => p.textContent).join('\n');
+  const first = poem();
+  element('#remix').click();
+  assert.notEqual(poem(), first);
+  assert.match(element('#stamp').textContent, /2\/216$/);
+  await element('#copy').click();
+  assert.equal(clipboard, poem());
+  element('#generate').click();
+  assert.equal(poem(), first);
+  assert.match(element('#stamp').textContent, /1\/216$/);
+});
+
 test('generating a poem invalidates a pending clipboard fallback', async () => {
   let rejectCopy;
   const element = loadPage(() => new Promise((resolve, reject) => { rejectCopy = reject; }));
