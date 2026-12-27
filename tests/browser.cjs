@@ -95,9 +95,9 @@ function report() {
       throw new Error('Page overflow. Width ' + root.clientWidth + ' content ' + root.scrollWidth);
     }
     if (window.firstPageError) throw new Error(window.firstPageError);
-    document.body.textContent = 'Checks passed ' + n + ' at ' + window.innerWidth;
+    window.parent.document.body.textContent = 'Checks passed ' + n + ' at ' + window.innerWidth;
   } catch (err) {
-    document.body.textContent = 'Check failure ' + encodeURIComponent(err.stack || err.message);
+    window.parent.document.body.textContent = 'Check failure ' + encodeURIComponent(err.stack || err.message);
   }
 }
 
@@ -109,10 +109,15 @@ try {
   }
   const entry = join(temp, 'index.html');
   const html = readFileSync(join(root, 'index.html'), 'utf8')
-    .replace('<head>', () => '<head><script>' + "" + 'addEventListener("error", e => { window.firstPageError ||= e.message || "Script error"; });</script>')
+    .replace('<head>', () => '<head><script>addEventListener("error", e => { window.firstPageError ||= e.message || "Script error"; });</script>')
     .replace('</body>', () => '<script>' + exercise + '\nwindow.addEventListener(\'load\', ' + report + ', { once: true });</script></body>');
-  writeFileSync(entry, html);
   for (const width of [320,768,1280]) {
+    // A desktop Chrome window may silently clamp 320px to 500px. A same-origin
+    // inline frame gives the page the requested CSS viewport, even on a laptop.
+    const escaped = html.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
+    const frame = '<!doctype html><meta charset="utf-8"><body><iframe width="' +
+      width + '" height="900" srcdoc="' + escaped + '"></iframe></body>';
+    writeFileSync(entry, width < 500 ? frame : html);
     const result = spawnSync(chrome, [
       '--headless', '--window-size=' + width + ',900', '--no-first-run', '--disable-background-networking', '--disable-sync',
       '--user-data-dir=' + join(temp, 'profile-' + width), '--dump-dom', pathToFileURL(entry).href,
@@ -123,6 +128,9 @@ try {
     if (!output) {
       const error = result.stdout.match(/<body[^>]*>Check failure ([^<]*)<\/body>/);
       throw new Error(error ? decodeURIComponent(error[1].trim()) : 'No test result from Chrome');
+    }
+    if (Number(output[2]) !== width) {
+      throw new Error('Expected viewport ' + width + 'px but got ' + output[2] + 'px');
     }
     console.log('Browser checks passed ' + output[1] + ' at ' + output[2] + 'px');
   }
