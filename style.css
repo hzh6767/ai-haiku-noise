@@ -31,7 +31,18 @@ textarea:focus { border-color: var(--acid); box-shadow: 0 0 0 2px color-mix(in s
 .field-footer { padding: 9px 1px 19px; color: var(--muted); font-size: .75rem; }
 button { font: inherit; cursor: pointer; }
 .primary-button { width: 100%; border: 0; padding: 14px 18px; background: var(--acid); color: #1a1d17; font-weight: 700; transition: transform .2s, background .2s; }
-.primary-button:hover { transform: translateY(-2px); background: #e2ff86; }
+.primary-button:enabled:hover { transform: translateY(-2px); background: #e2ff86; }
+.primary-button:disabled { cursor: default; opacity: .55; }
+.field-footer { flex-wrap: wrap; }
+.draft-status { margin: -4px 0 14px; color: var(--muted); font-size: .83rem; line-height: 1.4; }
+.draft-status:empty { display: none; }
+textarea[aria-invalid="true"] { border-color: var(--coral); }
+textarea[aria-invalid="true"] ~ .draft-status { color: var(--coral); }
+.variations { display: grid; grid-template-columns: auto minmax(0, 1fr) 3ch; gap: 12px; align-items: center; margin: 8px 0 14px; }
+.variations label { margin: 0; color: var(--muted); font-size: .7rem; }
+.variations input { width: 100%; margin: 0; height: 38px; accent-color: var(--acid); cursor: pointer; }
+.variations input:focus-visible { outline: 2px solid var(--coral); outline-offset: 3px; }
+.variations output { color: var(--acid); font-size: .85rem; font-variant-numeric: tabular-nums; text-align: right; }
 .primary-button:focus-visible, .ghost-button:focus-visible, .sample:focus-visible { outline: 2px solid var(--coral); outline-offset: 3px; }
 .sample-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 18px; color: var(--muted); font-size: .78rem; }
 .sample { border: 0; padding: 4px 7px; background: transparent; color: var(--violet); text-decoration: underline; text-underline-offset: 3px; }

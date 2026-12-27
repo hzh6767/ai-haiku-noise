@@ -8,9 +8,9 @@ Open `index.html` in any modern browser. No build step, network request, or API 
 
 ## Controls
 
-- Type or paste up to 240 characters. The counter warns you (via a screen-reader announcement) when 20 or fewer characters remain.
-- Select a sample prompt or press **Generate noise**.
-- Press **Remix** to explore all 216 variations of the displayed poem. **Generate noise** starts over with the current input.
+- Type up to 240 characters. Modern browsers count a joined emoji or accented letter as one character with `Intl.Segmenter`. Older browsers count Unicode code points. The counter announces the last 20 characters. If you paste too much text, you can edit the complete draft.
+- Select a sample, press **Generate noise**, or use **Ctrl/Command + Enter** in the input. The shortcut ignores composition and repeated keys.
+- Press **Remix** to advance one variation or move the **Variation** slider to revisit any of the 216 poems. Arrow keys move by one. Draft edits take effect when you generate again, starting at variation 1.
 - Use **Copy haiku** to place the three generated lines on the clipboard.
 
 ## How the output is derived
@@ -21,7 +21,7 @@ To reproduce someone else's haiku, type the same sentence. The hash is not a see
 
 ## Tests
 
-The deterministic core lives in `haiku-core.js` and is covered by node's built-in test runner:
+Run the core and clipboard tests with Node.js. Set `CHROME_BIN` to a Chrome or Chromium executable to include browser tests. Linux GitHub Actions uses the installed Chrome and checks all 216 variations, input boundaries, keyboard shortcuts and page width.
 
 ```
 npm test

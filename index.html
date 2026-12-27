@@ -18,13 +18,14 @@
     <section class="workspace" aria-label="Haiku generator">
       <div class="input-panel">
         <label for="prompt">Your raw material</label>
-        <textarea id="prompt" maxlength="240" placeholder="e.g. I forgot why I walked into the kitchen...">I forgot why I walked into the kitchen</textarea>
+        <textarea id="prompt" aria-describedby="char-count draft-status" placeholder="e.g. I forgot why I walked into the kitchen...">I forgot why I walked into the kitchen</textarea>
         <div class="field-footer">
           <span id="char-count">0 / 240</span>
           <span>any language, one thought</span>
           <span class="visually-hidden" id="limit-status" role="status"></span>
         </div>
-        <button class="primary-button" id="generate" type="button"><span aria-hidden="true">✦</span> Generate noise</button>
+        <p class="draft-status" id="draft-status" role="status"></p>
+        <button class="primary-button" id="generate" type="button" aria-keyshortcuts="Control+Enter Meta+Enter"><span aria-hidden="true">✦</span> Generate noise</button>
         <div class="sample-row" role="group" aria-label="Sample prompts">
           <span>Try:</span>
           <button type="button" class="sample" data-sample="A pigeon owes me a small apology">pigeon apology</button>
@@ -36,6 +37,11 @@
       <div class="output-panel">
         <div class="output-top"><span class="label">Haiku</span><span id="stamp">ready when you are</span></div>
         <div class="haiku" id="haiku-output" aria-live="polite" aria-atomic="true"></div>
+        <div class="variations">
+          <label for="variation">Variation</label>
+          <input type="range" id="variation" min="1" max="216" value="1" step="1">
+          <output for="variation" id="variation-number">1</output>
+        </div>
         <div class="output-bottom">
           <span id="meter" aria-live="polite"></span>
           <div class="poem-actions">

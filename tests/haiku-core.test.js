@@ -118,17 +118,39 @@ test('empty input falls back to the documented placeholder phrase', () => {
   assert.equal(core.linesFor(core.hash(core.FALLBACK_TEXT)).length, 3);
 });
 
-test('MAX_CHARS matches the textarea maxlength in index.html', () => {
+test('count graphemes and stop after the first over-limit character', () => {
   assert.equal(core.MAX_CHARS, 240);
+  assert.deepEqual(core.promptSize(''), { length: 0, overLimit: false });
+  assert.deepEqual(core.promptSize('😀'.repeat(240)), { length: 240, overLimit: false });
+  assert.deepEqual(core.promptSize('山'.repeat(500_000)), { length: 241, overLimit: true });
+  assert.throws(() => core.promptSize(17), TypeError);
+  if (typeof Intl.Segmenter === 'function') {
+    assert.equal(core.promptSize('🧑🏿‍🚀e\u0301汉🇨🇳').length, 4);
+    assert.deepEqual(core.promptSize('👩‍👦'.repeat(240) + '。'), { length: 241, overLimit: true });
+  }
+});
+
+test('fallback browsers still count astral characters once', () => {
+  const vm = require('node:vm');
+  const target = { Intl: {} };
+  const code = fs.readFileSync(path.join(__dirname, '..', 'haiku-core.js'), 'utf8');
+  vm.runInNewContext(code, target);
+  assert.equal(target.HaikuCore.promptSize('☀😀𠮷').length, 3);
+  assert.equal(target.HaikuCore.promptSize('😀'.repeat(241)).overLimit, true);
+});
+
+test('the textarea describes its limit without clipping pasted text in UTF-16 units', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-  assert.match(html, /maxlength="240"/);
+  assert.doesNotMatch(html, /<textarea[^>]*maxlength/i);
+  assert.match(html, /aria-describedby="char-count draft-status"/);
+  assert.ok(html.includes('0 / ' + core.MAX_CHARS));
 });
 
 test('index.html loads the core before app.js and keeps the ids app.js needs', () => {
   const root = path.join(__dirname, '..');
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   assert.ok(html.indexOf('haiku-core.js') < html.indexOf('app.js'), 'core must load first');
-  for (const id of ['prompt', 'char-count', 'haiku-output', 'meter', 'stamp', 'copy', 'copy-status', 'limit-status', 'generate']) {
+  for (const id of ['prompt', 'char-count', 'haiku-output', 'meter', 'stamp', 'copy', 'copy-status', 'limit-status', 'generate', 'remix', 'variation', 'variation-number', 'draft-status']) {
     assert.ok(html.includes(`id="${id}"`), `index.html is missing #${id}`);
   }
   for (const file of ['index.html', 'app.js', 'haiku-core.js', 'style.css']) {

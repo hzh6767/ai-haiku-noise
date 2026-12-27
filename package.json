@@ -5,6 +5,6 @@
   "description": "Zero-dependency browser toy that turns a sentence into a deterministic three-line absurd haiku.",
   "license": "MIT",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test && node tests/browser.cjs"
   }
 }

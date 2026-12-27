@@ -10,6 +10,21 @@ const FALLBACK_TEXT = 'A thought with no luggage';
 const MAX_CHARS = 240;
 const VARIATIONS = openings.length * middles.length * endings.length;
 
+const segments = typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function'
+  ? new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+  : null;
+
+// An over-limit paste stays in the field. Stop counting once validation is
+// decided instead of building an array the size of a large document.
+function promptSize(text) {
+  if (typeof text !== 'string') throw new TypeError('promptSize expects text');
+  let length = 0;
+  for (const unit of segments ? segments.segment(text) : text) {
+    if (++length > MAX_CHARS) return { length, overLimit: true };
+  }
+  return { length, overLimit: false };
+}
+
 function hash(text) {
   if (text == null || typeof text !== 'string') {
     throw new TypeError('hash expects a string');
@@ -47,7 +62,7 @@ function absurdityFor(seed) {
   return 61 + ((seed % 39 + 39) % 39);
 }
 
-const HaikuCore = Object.freeze({ hash, linesFor, absurdityFor, openings, middles, endings, FALLBACK_TEXT, MAX_CHARS, VARIATIONS });
+const HaikuCore = Object.freeze({ hash, promptSize, linesFor, absurdityFor, openings, middles, endings, FALLBACK_TEXT, MAX_CHARS, VARIATIONS });
 
 if (typeof module === 'object' && module.exports) module.exports = HaikuCore;
 else globalThis.HaikuCore = HaikuCore;
